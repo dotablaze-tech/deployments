@@ -1,5 +1,16 @@
 apiVersion: v1
 entries:
+  clipbot:
+  - apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-11-29T03:29:34.409824234Z"
+    description: Twitch !clip service for chat bots
+    digest: 2679fc9f255e3b74bb8c691fc83363623434545449dd7fee2cb151aae8c9fea9
+    name: clipbot
+    type: application
+    urls:
+    - https://github.com/dotablaze-tech/deployments/releases/download/clipbot-0.1.0/clipbot-0.1.0.tgz
+    version: 0.1.0
   meowbot:
   - apiVersion: v2
     appVersion: 1.0.4
@@ -42,4 +53,4 @@ entries:
     urls:
     - https://github.com/dotablaze-tech/deployments/releases/download/secret-store-0.1.0/secret-store-0.1.0.tgz
     version: 0.1.0
-generated: "2026-10-19T03:56:26.646600108Z"
+generated: "2026-11-29T03:29:34.626780632Z"

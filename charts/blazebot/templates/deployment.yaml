@@ -50,6 +50,9 @@ spec:
               value: "{{ .Values.image.tag | default .Chart.AppVersion }}"
             - name: GUILD_CONFIG_FILE
               value: /etc/blazebot/guilds.json
+            # Derived from the port the probes hit, so the two cannot drift.
+            - name: API_PORT
+              value: {{ .Values.service.port | quote }}
             {{- range $key, $value := .Values.envs }}
             - name: {{ $key }}
               value: {{ $value | quote }}

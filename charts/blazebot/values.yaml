@@ -83,7 +83,6 @@ externalSecrets: []
 envs:
   MODE: production
   DEBUG: false
-  API_PORT: 8080
   WHITELISTED_GUILDS: ""
 
 envSecrets: []

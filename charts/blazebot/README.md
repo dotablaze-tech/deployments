@@ -24,7 +24,6 @@ be resolved.
 | `image.tag`                              | Empty follows `appVersion`, which the apps release pushes to `main`      |
 | `envs.MODE`                              | `production`, `non` or `local`                                           |
 | `envs.DEBUG`                             | Debug logging                                                            |
-| `envs.API_PORT`                          | Probe port; keep equal to `service.targetPort`                           |
 | `envs.WHITELISTED_GUILDS`                | Quoted CSV of guild IDs, enforced when non-empty, required outside prod  |
 | `envs.DATABASE_HOST` / `_PORT` / `_NAME` | Postgres; the bot migrates its own `blazebot` schema                     |
 | `guilds`                                 | Per-guild feature config, see below                                      |
@@ -39,7 +38,9 @@ The chart sets `GUILD_CONFIG_FILE=/etc/blazebot/guilds.json` itself.
 | `DATABASE_USER`, `DATABASE_PASSWORD`                             | `k8s-secret-store`, `platform-postgresql-cluster-non-app`                 |
 | `DISCORD_BOT_TOKEN`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` | Vault `kv/dotablaze-tech-blazebot`: `discord_bot_token`, `twitch_client_id`, `twitch_client_secret` |
 
-The owner seeds the Vault entry with `apps/go/blazebot/tools/seed-vault.sh`. Reloader restarts the pod when either
+The owner seeds the Vault entry with `apps/go/blazebot/tools/seed-vault.sh` (in `dotablaze-tech/apps`). All three
+properties must exist, even if the Twitch ones are empty: External Secrets fails the whole `blazebot-non` Secret when
+one property is missing, and the pod then has no Discord token. The script always writes all three. Reloader restarts the pod when either
 Secret changes.
 
 ## Guild config

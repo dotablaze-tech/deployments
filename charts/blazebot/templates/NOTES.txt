@@ -1,0 +1,3 @@
+blazebot has no ingress. To check its probes:
+  kubectl --namespace {{ .Release.Namespace }} port-forward deploy/{{ include "blazebot.fullname" . }} 8080:{{ .Values.service.port }}
+  curl http://127.0.0.1:8080/readiness

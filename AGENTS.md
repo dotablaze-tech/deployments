@@ -11,7 +11,8 @@ environments: [README.md](README.md); chart details:
   `argocd/<env>/config.yaml` and deploys `charts/<name>` with
   `values.yaml` + `values-<env>.yaml`. Environments: `non`, `prd`.
 - A merge to `main` is a deploy. Sync is automated (prune, self-heal).
-- Only chart today: `meowbot` (image `dotablaze/meowbot`).
+- Charts: `meowbot`, `clipbot`, `blazebot` (images `dotablaze/<chart>`). Only
+  apps listed in `argocd/<env>/config.yaml` are deployed.
 
 ## Commands
 

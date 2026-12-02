@@ -1,0 +1,50 @@
+image:
+  tag: ""
+
+externalSecrets:
+  - refreshInterval: 1m
+    secretStoreName: k8s-secret-store
+    secretName: blazebot-pg-non
+  - refreshInterval: 1m
+    secretStoreName: vault
+    secretName: blazebot-non
+
+envs:
+  MODE: non
+  DEBUG: false
+  DATABASE_HOST: platform-postgresql-cluster-non-rw.database
+  DATABASE_PORT: 5432
+  DATABASE_NAME: dotablazetech_non
+  # Comma-separated, quoted. Filled with the private test server ID in the PR
+  # that adds the argocd entry; outside production the bot requires it.
+  WHITELISTED_GUILDS: ""
+
+# Test server config, filled in by the same PR as WHITELISTED_GUILDS.
+guilds: {}
+
+envSecrets:
+  - secretKey: DATABASE_USER
+    key: platform-postgresql-cluster-non-app
+    property: username
+    secretName: blazebot-pg-non
+  - secretKey: DATABASE_PASSWORD
+    key: platform-postgresql-cluster-non-app
+    property: password
+    secretName: blazebot-pg-non
+  - secretKey: DISCORD_BOT_TOKEN
+    key: dotablaze-tech-blazebot
+    property: discord_bot_token
+    secretName: blazebot-non
+  - secretKey: TWITCH_CLIENT_ID
+    key: dotablaze-tech-blazebot
+    property: twitch_client_id
+    secretName: blazebot-non
+  - secretKey: TWITCH_CLIENT_SECRET
+    key: dotablaze-tech-blazebot
+    property: twitch_client_secret
+    secretName: blazebot-non
+
+# Opt-in for Reloader: comma-separated Secret names, matching the two
+# distinct secretName values among the envSecrets entries above.
+deploymentAnnotations:
+  secret.reloader.stakater.com/reload: "blazebot-pg-non,blazebot-non"

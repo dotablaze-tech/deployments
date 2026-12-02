@@ -1,0 +1,118 @@
+# Keep at 1: each replica opens its own gateway session, so every event would be
+# handled twice and the bot would double-post.
+replicaCount: 1
+
+revisionHistoryLimit: 2
+
+image:
+  repository: dotablaze/blazebot
+  pullPolicy: IfNotPresent
+  tag: ""
+imagePullSecrets: []
+nameOverride: ""
+
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automount: false
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+# 65532 is the distroless nonroot user; the image declares it by name, which
+# kubelet cannot verify against runAsNonRoot, so the numeric ID is pinned here.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+# The bot writes nothing to disk, so a read-only root filesystem is safe.
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+# Serves the probes only; the bot has no ingress.
+service:
+  type: ClusterIP
+  port: 8080
+  targetPort: 8080
+
+# Sized for the guild state and message caches.
+resources:
+  requests:
+    memory: "32Mi"
+    cpu: "10m"
+  limits:
+    memory: "128Mi"
+    cpu: "200m"
+
+livenessProbe:
+  httpGet:
+    path: /liveness
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /readiness
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 10
+
+volumes: []
+
+volumeMounts: []
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+externalSecrets: []
+
+envs:
+  MODE: production
+  DEBUG: false
+  API_PORT: 8080
+  WHITELISTED_GUILDS: ""
+
+envSecrets: []
+
+# Per-guild feature config, rendered as {"guilds": ...} into guilds.json. A
+# guild or section that is absent leaves that feature off. Quote every ID: an
+# unquoted Discord ID is read as a float and silently loses digits.
+guilds: {}
+# guilds:
+#   "111111111111111111":
+#     audit:
+#       channel_id: "222222222222222222"
+#       ignored_channel_ids: []
+#     levels:
+#       levelup_channel_id: "222222222222222222"
+#       excluded_channel_ids: []
+#       tiers:
+#         - level: 5
+#           role_id: "333333333333333333"
+#       stack_tiers: false
+#       shadow: true
+#     twitch:
+#       subscriptions:
+#         - login: somestreamer
+#           channel_id: "222222222222222222"
+#           ping_role_id: "333333333333333333"
+#     live:
+#       role_id: "333333333333333333"
+#     welcome:
+#       channel_id: "222222222222222222"
+#       template: "Welcome to the server!"
+#       auto_role_ids: []

@@ -7,3 +7,10 @@ apps:
     valueFiles:
       - values.yaml
       - values-non.yaml
+  - name: blazebot-non
+    namespace: dotablaze-tech-non
+    chartPath: charts/blazebot
+    syncWave: "1"
+    valueFiles:
+      - values.yaml
+      - values-non.yaml

@@ -15,12 +15,35 @@ envs:
   DATABASE_HOST: platform-postgresql-cluster-non-rw.database
   DATABASE_PORT: 5432
   DATABASE_NAME: dotablazetech_non
-  # Comma-separated, quoted. Filled with the private test server ID in the PR
-  # that adds the argocd entry; outside production the bot requires it.
-  WHITELISTED_GUILDS: ""
+  # The private test server "Blazebot Test (non)"; outside production the bot
+  # requires an allowlist.
+  WHITELISTED_GUILDS: "1577610092226936874"
 
-# Test server config, filled in by the same PR as WHITELISTED_GUILDS.
-guilds: {}
+# Test server config; IDs are not secret. Mirrors the real server's channels.
+guilds:
+  "1577610092226936874":
+    audit:
+      channel_id: "1577610230383247431"
+    levels:
+      levelup_channel_id: "1577610195670929428"
+      bot_channel_ids: ["1577610195670929428"]
+      tiers:
+        - { level: 5, role_id: "1577610611737624657", name: Spark }
+        - { level: 10, role_id: "1577610633535557662", name: Ember }
+        - { level: 20, role_id: "1577610653429137468", name: Flame }
+        - { level: 30, role_id: "1577610674446798849", name: Blaze }
+        - { level: 50, role_id: "1577610695619649566", name: Inferno }
+    twitch:
+      subscriptions:
+        - { login: dotablaze, channel_id: "1577610178369552384", ping_role_id: "1577610591055380481", style: full }
+        - { login: imnoura, channel_id: "1577610212851056661", style: compact }
+    live:
+      role_id: "1577610569983332503"
+    welcome:
+      channel_id: "1577610160975642777"
+      template: "Hey {user}, welcome to **{server}**!"
+      auto_role_ids: ["1577610507244933120"]
+      server_name: "Blazebot Test (non)"
 
 envSecrets:
   - secretKey: DATABASE_USER

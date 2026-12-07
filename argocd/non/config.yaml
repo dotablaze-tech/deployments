@@ -14,3 +14,10 @@ apps:
     valueFiles:
       - values.yaml
       - values-non.yaml
+  - name: clipbot-non
+    namespace: dotablaze-tech-non
+    chartPath: charts/clipbot
+    syncWave: "1"
+    valueFiles:
+      - values.yaml
+      - values-non.yaml

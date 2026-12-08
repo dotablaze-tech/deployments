@@ -1,6 +1,6 @@
 image:
   # Pinned by promote-prd.yml as <tag>@sha256:<digest> once the first release exists.
-  tag: ""
+  tag: "0.2.0@sha256:63b4c90f973c8b423ffdd6a33b5bd8b8685f3ad286075046d6e9c2438e439190"
 
 ingress:
   hosts:

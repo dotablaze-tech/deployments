@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "envs": {
+      "type": "object",
+      "properties": {
+        "WHITELISTED_GUILDS": {
+          "type": "string",
+          "pattern": "^[0-9, ]*$"
+        }
+      }
+    },
+    "guilds": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[0-9]+$" },
+      "additionalProperties": { "$ref": "#/definitions/node" }
+    }
+  },
+  "definitions": {
+    "snowflake": { "type": "string", "pattern": "^[0-9]+$" },
+    "node": {
+      "if": { "type": "object" },
+      "then": {
+        "patternProperties": {
+          "_id$": { "$ref": "#/definitions/snowflake" },
+          "_ids$": { "type": ["array", "null"], "items": { "$ref": "#/definitions/snowflake" } }
+        },
+        "additionalProperties": { "$ref": "#/definitions/node" }
+      },
+      "else": {
+        "if": { "type": "array" },
+        "then": { "items": { "$ref": "#/definitions/node" } }
+      }
+    }
+  }
+}

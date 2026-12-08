@@ -53,11 +53,18 @@ spec:
             # Derived from the port the probes hit, so the two cannot drift.
             - name: API_PORT
               value: {{ .Values.service.port | quote }}
+            {{- $owned := list "SD_VERSION" "GUILD_CONFIG_FILE" "API_PORT" }}
             {{- range $key, $value := .Values.envs }}
+            {{- if has $key $owned }}
+            {{- fail (printf "envs.%s is set by the chart; remove it from values" $key) }}
+            {{- end }}
             - name: {{ $key }}
               value: {{ $value | quote }}
             {{- end }}
             {{- range .Values.envSecrets }}
+            {{- if has .secretKey $owned }}
+            {{- fail (printf "envSecrets sets %s, which the chart sets itself" .secretKey) }}
+            {{- end }}
             - name: {{ .secretKey }}
               valueFrom:
                 secretKeyRef:

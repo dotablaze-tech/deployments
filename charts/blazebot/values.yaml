@@ -43,7 +43,7 @@ securityContext:
 service:
   type: ClusterIP
   port: 8080
-  targetPort: 8080
+  targetPort: http
 
 # Sized for the guild state and message caches.
 resources:

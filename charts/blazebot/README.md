@@ -29,7 +29,8 @@ be resolved.
 | `guilds`                                 | Per-guild feature config, see below                                      |
 | `externalSecrets`, `envSecrets`          | ExternalSecrets and the env vars read from them                          |
 
-The chart sets `GUILD_CONFIG_FILE=/etc/blazebot/guilds.json` itself.
+The chart sets `SD_VERSION`, `GUILD_CONFIG_FILE=/etc/blazebot/guilds.json` and `API_PORT` itself; rendering fails if
+`envs` or `envSecrets` sets one of them.
 
 ## Secrets
 
@@ -49,7 +50,8 @@ Secret changes.
 `/etc/blazebot/guilds.json`. Keys are guild IDs; each may hold `audit`, `levels`, `twitch`, `live` and `welcome`.
 `values.yaml` has a commented example. An absent guild or section leaves that feature off.
 
-Quote every ID. IDs are not secrets and belong in Git. A change rolls the pod through the `checksum/guilds` annotation.
+Quote every ID: `values.schema.json` rejects a number in `envs.WHITELISTED_GUILDS` or any `*_id`/`*_ids` field,
+because YAML reads an unquoted ID as a float and drops digits. IDs are not secrets and belong in Git. A change rolls the pod through the `checksum/guilds` annotation.
 
 ## Single replica
 

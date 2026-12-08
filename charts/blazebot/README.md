@@ -7,21 +7,24 @@ No ingress and no autoscaling. The Service on port 8080 only serves `/liveness` 
 
 ## Deployment
 
-Nothing deploys this chart yet. To deploy non, add a `blazebot-non` entry to `argocd/non/config.yaml` once:
+| Env | Argo CD app                    | Namespace            | Image                                                      |
+|-----|--------------------------------|----------------------|------------------------------------------------------------|
+| non | `dotablaze-tech-blazebot-non`  | `dotablaze-tech-non` | `appVersion`, pushed to `main` by the apps release         |
+| prd | `dotablaze-tech-blazebot-prd`  | `dotablaze-tech-prd` | `image.tag` in `values-prd.yaml`, pinned as `<tag>@sha256:<digest>` |
 
-1. the Vault secret below is seeded,
-2. the first release has replaced the `0.0.0` placeholder `appVersion` (that image does not exist), and
-3. `envs.WHITELISTED_GUILDS` and `guilds` in `values-non.yaml` hold the test server.
+To promote, change `image.tag` in a pull request, resolving the digest with
+`tools/resolve-image-digest.sh dotablaze/blazebot <tag>`. `promote-prd.yml` is meant to open that pull request on
+every `appVersion` bump, but it cannot open pull requests until the `RELEASE_APP_*` secrets are set.
+Changes to `values-prd.yaml` and `argocd/prd/` need the code owner's review.
 
-prd is not set up: there is no `values-prd.yaml` and no `argocd/prd` entry. Add both together, with a published image,
-because `promote-prd.yml` picks up every chart that has a `values-prd.yaml` and fails for all of them if one tag cannot
-be resolved.
+prd runs as its own Discord application with its own token, limited to Dotablaze's Blazes by `WHITELISTED_GUILDS`.
+Its `guilds` config starts empty: each feature goes live in its own pull request once its channels and roles exist.
 
 ## Values
 
 | Value                                    | Meaning                                                                  |
 |------------------------------------------|--------------------------------------------------------------------------|
-| `image.tag`                              | Empty follows `appVersion`, which the apps release pushes to `main`      |
+| `image.tag`                              | Empty follows `appVersion` (non); prd pins `<tag>@sha256:<digest>`       |
 | `envs.MODE`                              | `production`, `non` or `local`                                           |
 | `envs.DEBUG`                             | Debug logging                                                            |
 | `envs.WHITELISTED_GUILDS`                | Quoted CSV of guild IDs, enforced when non-empty, required outside prod  |
@@ -35,11 +38,11 @@ The chart sets `GUILD_CONFIG_FILE=/etc/blazebot/guilds.json` itself.
 
 | Env var                                                          | Source                                                                    |
 |------------------------------------------------------------------|---------------------------------------------------------------------------|
-| `DATABASE_USER`, `DATABASE_PASSWORD`                             | `k8s-secret-store`, `platform-postgresql-cluster-non-app`                 |
-| `DISCORD_BOT_TOKEN`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` | Vault `kv/dotablaze-tech-blazebot`: `discord_bot_token`, `twitch_client_id`, `twitch_client_secret` |
+| `DATABASE_USER`, `DATABASE_PASSWORD`                             | `k8s-secret-store`, `platform-postgresql-cluster-<env>-app`               |
+| `DISCORD_BOT_TOKEN`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` | Vault `kv/dotablaze-tech-blazebot` (non) or `kv/dotablaze-tech-blazebot-prd` (prd): `discord_bot_token`, `twitch_client_id`, `twitch_client_secret` |
 
-The owner seeds the Vault entry with `apps/go/blazebot/tools/seed-vault.sh` (in `dotablaze-tech/apps`). All three
-properties must exist, even if the Twitch ones are empty: External Secrets fails the whole `blazebot-non` Secret when
+The owner seeds each Vault entry with `apps/go/blazebot/tools/seed-vault.sh` (in `dotablaze-tech/apps`; `VAULT_PATH` picks the entry). All three
+properties must exist, even if the Twitch ones are empty: External Secrets fails the whole `blazebot-<env>` Secret when
 one property is missing, and the pod then has no Discord token. The script always writes all three. Reloader restarts the pod when either
 Secret changes.
 

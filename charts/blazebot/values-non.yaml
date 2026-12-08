@@ -23,7 +23,10 @@ envs:
 guilds:
   "1577610092226936874":
     audit:
-      channel_id: "1577610230383247431"
+      # Staff log: public channels only. Board log: private channels too.
+      outputs:
+        - { channel_id: "1577610230383247431", scope: public }
+        - { channel_id: "1579687144212004946", scope: all }
     levels:
       levelup_channel_id: "1577610195670929428"
       bot_channel_ids: ["1577610195670929428"]

@@ -76,6 +76,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Proposals are built on main as it is now, whatever ref or queued
+          # commit started the run.
+          ref: main
           persist-credentials: false
 
       - name: Determine promotion candidates
@@ -149,60 +152,12 @@ jobs:
           REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          prd_tag() {
-            sed -n '/^image:/,/^[^[:space:]]/ s/^  tag:[[:space:]]*"\{0,1\}\([^"]*\)"\{0,1\}[[:space:]]*$/\1/p' "charts/$1/values-prd.yaml" | head -1
-          }
-          main_sha=$(gh api "repos/${REPO}/git/ref/heads/main" --jq .object.sha)
-
+          failed=0
           while read -r app ref; do
             [ -n "$app" ] || continue
-            file="charts/${app}/values-prd.yaml"
-            current=$(prd_tag "$app")
-            if [ "$current" = "$ref" ]; then
-              echo "[${app}] prd already pins ${ref}."
-              continue
+            if ! bash tools/open-promotion-pr.sh "$app" "$ref" < /dev/null; then
+              echo "::error::[${app}] the promotion pull request could not be opened or updated."
+              failed=1
             fi
-
-            # Rebuilt from main every run, so the PR stays one clean commit.
-            branch="chore/promote-${app}-prd"
-            if gh api "repos/${REPO}/git/ref/heads/${branch}" >/dev/null 2>&1; then
-              gh api -X PATCH "repos/${REPO}/git/refs/heads/${branch}" -f sha="$main_sha" -F force=true >/dev/null
-            else
-              gh api -X POST "repos/${REPO}/git/refs" -f ref="refs/heads/${branch}" -f sha="$main_sha" >/dev/null
-            fi
-
-            # Only the top-level image.tag line may change.
-            cp "$file" /tmp/before.yaml
-            sed -i "/^image:/,/^[^[:space:]]/ s|^\(  tag:[[:space:]]*\).*|\1\"${ref}\"|" "$file"
-            changed=$(diff /tmp/before.yaml "$file" | grep -c '^<' || true)
-            if [ "$changed" -ne 1 ]; then
-              echo "::error::[${app}] expected one changed line in ${file}, got ${changed}."
-              exit 1
-            fi
-
-            file_sha=$(gh api "repos/${REPO}/contents/${file}?ref=${branch}" --jq .sha)
-            gh api -X PUT "repos/${REPO}/contents/${file}" \
-              -f message="chore(${app}): promote prd image tag to ${ref%%@*}" \
-              -f branch="$branch" -f sha="$file_sha" \
-              -f content="$(base64 -w0 "$file")" >/dev/null
-            git checkout -- "$file"
-            echo "[${app}] ${current} -> ${ref} on ${branch}."
-
-            if [ "$(gh pr list -R "$REPO" --head "$branch" --state open --json number --jq length)" -gt 0 ]; then
-              echo "[${app}] promotion PR already open; branch updated in place."
-              continue
-            fi
-            cat > /tmp/pr-body.md <<EOF
-          ## Why
-          Promote \`${app}\` in prd from \`${current}\` to \`${ref%%@*}\`, which is already running in non. Opened by [Promote PRD](${RUN_URL}).
-
-          ## Needs attention
-          - \`${file}\`: \`image.tag\` is now \`${ref}\`, the tag's multi-arch index digest.
-
-          ## Risk/rollout
-          Merging syncs prd through ArgoCD. To roll back, revert this PR.
-          EOF
-            gh pr create -R "$REPO" --base main --head "$branch" \
-              --title "chore(${app}): promote prd image tag to ${ref%%@*}" \
-              --body-file /tmp/pr-body.md
           done < candidates.txt
+          exit "$failed"

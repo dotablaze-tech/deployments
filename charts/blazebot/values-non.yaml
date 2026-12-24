@@ -47,6 +47,11 @@ guilds:
       template: "Hey {user}, welcome to **{server}**!"
       auto_role_ids: ["1577610507244933120"]
       server_name: "Blazebot Test (non)"
+    # The test server has no self-promo channel, so posts go to #general.
+    promo:
+      enabled: true
+      channel_id: "1577610092923064373"
+      min_level: 5
 
 envSecrets:
   - secretKey: DATABASE_USER

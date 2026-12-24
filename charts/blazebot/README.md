@@ -47,7 +47,8 @@ Secret changes.
 ## Guild config
 
 `guilds` is rendered as `{"guilds": ...}` into the `<fullname>-guilds` ConfigMap and mounted read-only at
-`/etc/blazebot/guilds.json`. Keys are guild IDs; each may hold `audit`, `levels`, `twitch`, `live` and `welcome`.
+`/etc/blazebot/guilds.json`. Keys are guild IDs; each may hold `audit`, `levels`, `twitch`, `live`, `welcome` and
+`promo`.
 `values.yaml` has a commented example. An absent guild or section leaves that feature off.
 
 Quote every ID: `values.schema.json` rejects a number in `envs.WHITELISTED_GUILDS` or any `*_id`/`*_ids` field,

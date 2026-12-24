@@ -12,9 +12,8 @@ No ingress and no autoscaling. The Service on port 8080 only serves `/liveness` 
 | non | `dotablaze-tech-blazebot-non`  | `dotablaze-tech-non` | `appVersion`, pushed to `main` by the apps release         |
 | prd | `dotablaze-tech-blazebot-prd`  | `dotablaze-tech-prd` | `image.tag` in `values-prd.yaml`, pinned as `<tag>@sha256:<digest>` |
 
-To promote, change `image.tag` in a pull request, resolving the digest with
-`tools/resolve-image-digest.sh dotablaze/blazebot <tag>`. `promote-prd.yml` is meant to open that pull request on
-every `appVersion` bump, but it cannot open pull requests until the `RELEASE_APP_*` secrets are set.
+`promote-prd.yml` opens the pull request that moves `image.tag` on every `appVersion` bump. To open one by hand, run
+`gh workflow run promote-prd.yml -f app=blazebot [-f tag=<tag>]`.
 Changes to `values-prd.yaml` and `argocd/prd/` need the code owner's review.
 
 prd runs as its own Discord application with its own token, limited to Dotablaze's Blazes by `WHITELISTED_GUILDS`.

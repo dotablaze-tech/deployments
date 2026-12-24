@@ -90,6 +90,10 @@ change what prod runs. [`promote-prd.yml`](.github/workflows/promote-prd.yml) op
 - **By hand:** `gh workflow run promote-prd.yml -f app=meowbot [-f tag=1.0.6]`. Pass `tag=X.Y.Z@sha256:<digest>` to pin
   an exact build, e.g. to roll back.
 
+Each app has one promotion PR, from `chore/promote-<app>-prd`. While it is open and proposes the same pin, later runs
+leave its commit (and so its approval) alone, even when `main` has moved on; a new pin, a merge conflict or any change
+beyond the pin replaces the commit in the same PR.
+
 The workflow resolves the digest with [`tools/resolve-image-digest.sh`](tools/resolve-image-digest.sh) and commits through
 the API so the commit is signed. With the `RELEASE_APP_ID` / `RELEASE_APP_PRIVATE_KEY` secrets, a GitHub App opens the
 PR and CI runs on it. Without them it falls back to `GITHUB_TOKEN`, whose PRs trigger no checks and cannot merge.

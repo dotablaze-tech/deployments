@@ -1,0 +1,51 @@
+image:
+  # Always <tag>@sha256:<index digest>, never a bare tag.
+  tag: "0.7.0@sha256:44e92e2841a54ea8fe43191fd2efd63d71b68168e44821e45da0ab0384ec65c1"
+
+externalSecrets:
+  - refreshInterval: 1m
+    secretStoreName: k8s-secret-store
+    secretName: blazebot-pg-prd
+  - refreshInterval: 1m
+    secretStoreName: vault
+    secretName: blazebot-prd
+
+envs:
+  MODE: production
+  DEBUG: false
+  DATABASE_HOST: platform-postgresql-cluster-prd-rw.database
+  DATABASE_PORT: 5432
+  DATABASE_NAME: dotablazetech_prd
+  # Production would otherwise act in any server that adds the bot.
+  WHITELISTED_GUILDS: "713609851506262143"
+
+# Dotablaze's Blazes. Every feature starts off; each cutover phase adds its
+# section in its own pull request once the channels and roles exist.
+guilds: {}
+
+envSecrets:
+  - secretKey: DATABASE_USER
+    key: platform-postgresql-cluster-prd-app
+    property: username
+    secretName: blazebot-pg-prd
+  - secretKey: DATABASE_PASSWORD
+    key: platform-postgresql-cluster-prd-app
+    property: password
+    secretName: blazebot-pg-prd
+  - secretKey: DISCORD_BOT_TOKEN
+    key: dotablaze-tech-blazebot-prd
+    property: discord_bot_token
+    secretName: blazebot-prd
+  - secretKey: TWITCH_CLIENT_ID
+    key: dotablaze-tech-blazebot-prd
+    property: twitch_client_id
+    secretName: blazebot-prd
+  - secretKey: TWITCH_CLIENT_SECRET
+    key: dotablaze-tech-blazebot-prd
+    property: twitch_client_secret
+    secretName: blazebot-prd
+
+# Opt-in for Reloader: comma-separated Secret names, matching the two
+# distinct secretName values among the envSecrets entries above.
+deploymentAnnotations:
+  secret.reloader.stakater.com/reload: "blazebot-pg-prd,blazebot-prd"

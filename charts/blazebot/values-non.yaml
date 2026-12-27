@@ -66,16 +66,13 @@ envSecrets:
     key: dotablaze-tech-blazebot
     property: discord_bot_token
     secretName: blazebot-non
+  # Stored by hand, not by External Secrets: see the README.
   - secretKey: TWITCH_CLIENT_ID
-    key: dotablaze-tech-blazebot
-    property: twitch_client_id
-    secretName: blazebot-non
+    secretName: blazebot-twitch-non
   - secretKey: TWITCH_CLIENT_SECRET
-    key: dotablaze-tech-blazebot
-    property: twitch_client_secret
-    secretName: blazebot-non
+    secretName: blazebot-twitch-non
 
-# Opt-in for Reloader: comma-separated Secret names, matching the two
+# Opt-in for Reloader: comma-separated Secret names, matching the three
 # distinct secretName values among the envSecrets entries above.
 deploymentAnnotations:
-  secret.reloader.stakater.com/reload: "blazebot-pg-non,blazebot-non"
+  secret.reloader.stakater.com/reload: "blazebot-pg-non,blazebot-non,blazebot-twitch-non"

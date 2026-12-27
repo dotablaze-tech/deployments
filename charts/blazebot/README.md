@@ -7,10 +7,10 @@ No ingress and no autoscaling. The Service on port 8080 only serves `/liveness` 
 
 ## Deployment
 
-Nothing deploys this chart yet. To deploy non, add a `blazebot-non` entry to `argocd/non/config.yaml` once:
+non is deployed by the `blazebot-non` entry in `argocd/non/config.yaml`. To set it up again, add that entry only once:
 
 1. the Vault secret below is seeded,
-2. the first release has replaced the `0.0.0` placeholder `appVersion` (that image does not exist), and
+2. `blazebot-twitch-non` has been written with `tools/bot-secrets` (without it the pod cannot start), and
 3. `envs.WHITELISTED_GUILDS` and `guilds` in `values-non.yaml` hold the test server.
 
 prd is not set up: there is no `values-prd.yaml` and no `argocd/prd` entry. Add both together, with a published image,
@@ -34,15 +34,19 @@ The chart sets `SD_VERSION`, `GUILD_CONFIG_FILE=/etc/blazebot/guilds.json` and `
 
 ## Secrets
 
-| Env var                                                          | Source                                                                    |
-|------------------------------------------------------------------|---------------------------------------------------------------------------|
-| `DATABASE_USER`, `DATABASE_PASSWORD`                             | `k8s-secret-store`, `platform-postgresql-cluster-non-app`                 |
-| `DISCORD_BOT_TOKEN`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` | Vault `kv/dotablaze-tech-blazebot`: `discord_bot_token`, `twitch_client_id`, `twitch_client_secret` |
+| Env var                                    | non                                                       | prd                                                       |
+|--------------------------------------------|-----------------------------------------------------------|-----------------------------------------------------------|
+| `DATABASE_USER`, `DATABASE_PASSWORD`       | `k8s-secret-store`, `platform-postgresql-cluster-non-app` | `k8s-secret-store`, `platform-postgresql-cluster-prd-app` |
+| `DISCORD_BOT_TOKEN`                        | Vault `kv/dotablaze-tech-blazebot`, `discord_bot_token`   | Secret `blazebot-keys-prd`, written by hand               |
+| `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` | Secret `blazebot-twitch-non`, written by hand             | Secret `blazebot-keys-prd`, written by hand               |
 
-The owner seeds the Vault entry with `apps/go/blazebot/tools/seed-vault.sh` (in `dotablaze-tech/apps`). All three
-properties must exist, even if the Twitch ones are empty: External Secrets fails the whole `blazebot-non` Secret when
-one property is missing, and the pod then has no Discord token. The script always writes all three. Reloader restarts the pod when either
-Secret changes.
+The hand-written Secrets are a temporary exception to keeping secrets in Vault, ended by DOTA-79. They are not in Git and
+no ExternalSecret creates them: they are written once by
+[`tools/bot-secrets`](https://github.com/dotablaze-tech/apps/tree/main/tools/bot-secrets). If one is deleted, a running pod
+carries on but cannot restart until the script has run again. Both environments and clipbot use one Twitch secret, so a new
+one has to reach all of their Secrets together.
+
+Reloader restarts the pod when a Secret it reads changes.
 
 ## Guild config
 
@@ -65,7 +69,7 @@ Removing an app entry needs a new line with the reason in `argocd/removals.txt`,
 fails. The root README shows the format.
 
 Remove the app's entry from `argocd/<env>/config.yaml`; Argo CD deletes the app and prunes its resources. The Postgres
-`blazebot` schema and the Vault entry remain.
+`blazebot` schema, the non Vault entry and the hand-written Secrets remain.
 
 ## Render locally
 

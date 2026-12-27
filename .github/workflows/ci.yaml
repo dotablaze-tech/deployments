@@ -69,6 +69,21 @@ jobs:
             done
           done
 
+      # Both environments read the same chat, so a shared command would be answered twice.
+      - name: Check the clipbot commands differ
+        run: |
+          command_of() {
+            helm template clipbot charts/clipbot -f "charts/clipbot/values-$1.yaml" |
+              yq 'select(.kind == "Deployment") | .spec.template.spec.containers[0].env[] | select(.name == "CLIP_COMMAND") | .value | downcase'
+          }
+          non=$(command_of non)
+          prd=$(command_of prd)
+          echo "non: ${non:-none}, prd: ${prd:-none}"
+          if [ -z "$non" ] || [ "$non" = "$prd" ] || [ "$non" = '!clip' ]; then
+            echo "clipbot non needs its own CLIP_COMMAND"
+            exit 1
+          fi
+
   validate-config:
     runs-on: ubuntu-latest
     steps:

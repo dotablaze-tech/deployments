@@ -13,6 +13,9 @@ spec:
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   revisionHistoryLimit: {{ .Values.revisionHistoryLimit }}
+  # Recreate, not rolling: an overlapping pod would answer the same command twice.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       {{- include "clipbot.selectorLabels" . | nindent 6 }}

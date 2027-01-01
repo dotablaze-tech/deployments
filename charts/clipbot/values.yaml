@@ -37,21 +37,11 @@ securityContext:
     drop:
       - ALL
 
+# Serves the probes only; the bot has no public address.
 service:
   type: ClusterIP
   port: 8080
   targetPort: 8080
-
-ingress:
-  enabled: true
-  gateway:
-    name: platform-gateway
-    namespace: nginx-gateway
-    sectionName: https
-  annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
-  hosts:
-    - host: clipbot.default.jdwlabs.com
 
 resources:
   requests:

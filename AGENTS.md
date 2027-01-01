@@ -58,4 +58,7 @@ yq '.apps | length' argocd/non/config.yaml   # config sanity; CI also checks pat
 ## Secrets
 
 Secrets come from ExternalSecrets (Vault / k8s secret store). Never commit
-values or print a credential.
+values or print a credential. Temporary exception (DOTA-79): `clipbot-keys-<env>`,
+`blazebot-twitch-non` and `blazebot-keys-prd` are written by hand with
+`tools/bot-secrets` in the apps repo; their chart READMEs say how. Do not add an
+ExternalSecret for them.

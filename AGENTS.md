@@ -22,6 +22,7 @@ Same checks as `.github/workflows/ci.yaml`:
 helm lint charts/meowbot
 helm template meowbot charts/meowbot -f charts/meowbot/values.yaml -f charts/meowbot/values-non.yaml >/dev/null
 helm template meowbot charts/meowbot -f charts/meowbot/values.yaml -f charts/meowbot/values-prd.yaml >/dev/null
+python3 tools/check-pod-template-stability.py  # a chart release alone must not restart pods
 yq '.apps | length' argocd/non/config.yaml   # config sanity; CI also checks paths
 ```
 

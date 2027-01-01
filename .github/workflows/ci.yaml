@@ -43,6 +43,19 @@ jobs:
       - name: Set up Helm
         uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
 
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.x"
+
+      - name: Install dependencies
+        run: pip install PyYAML
+
+      - name: Reject pod templates that change with a chart release
+        run: |
+          python3 tools/tests/test_check_pod_template_stability.py
+          python3 tools/check-pod-template-stability.py
+
       - name: Template charts with each environment values
         run: |
           for chart in charts/*/; do

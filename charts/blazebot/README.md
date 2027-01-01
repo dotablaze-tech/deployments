@@ -13,15 +13,41 @@ Nothing deploys this chart yet. To deploy non, add a `blazebot-non` entry to `ar
 2. the first release has replaced the `0.0.0` placeholder `appVersion` (that image does not exist), and
 3. `envs.WHITELISTED_GUILDS` and `guilds` in `values-non.yaml` hold the test server.
 
-prd is not set up: there is no `values-prd.yaml` and no `argocd/prd` entry. Add both together, with a published image,
-because `promote-prd.yml` picks up every chart that has a `values-prd.yaml` and fails for all of them if one tag cannot
-be resolved.
+## Production
+
+| Env | Argo CD app                   | Namespace            | Image                                                               |
+|-----|-------------------------------|----------------------|---------------------------------------------------------------------|
+| non | `dotablaze-tech-blazebot-non` | `dotablaze-tech-non` | `appVersion`, pushed to `main` by the apps release                  |
+| prd | `dotablaze-tech-blazebot-prd` | `dotablaze-tech-prd` | `image.tag` in `values-prd.yaml`, pinned as `<tag>@sha256:<digest>` |
+
+`promote-prd.yml` opens the pull request that moves `image.tag` on every `appVersion` bump. To open one by hand, run
+`gh workflow run promote-prd.yml -f app=blazebot [-f tag=<tag>]`. If blazebot's tag cannot be resolved, the run fails and
+proposes no chart, meowbot included. Changes to `values-prd.yaml` and `argocd/prd/` need the code owner's review.
+
+prd runs as its own Discord application with its own token, limited to Dotablaze's Blazes by `WHITELISTED_GUILDS`.
+`guilds` starts empty, so every feature is off: the bot posts nothing, changes no roles, counts no XP and caches no
+messages. It does register `/ping`, `/rank`, `/leaderboard` and `/levels`; the last three answer that levels are not
+enabled. Each cutover phase adds its section in its own pull request once the channels and roles exist, the audit log
+first.
+
+It shares the `dotablazetech_prd` database with meowbot and creates its own `blazebot` schema there on first start.
+
+### Before the first deploy
+
+1. The Discord application "Blazebot" exists, with the Presence, Server Members and Message Content intents on. Without
+   them the pod crash-loops.
+2. The Secret `blazebot-keys-prd` exists in `dotablaze-tech-prd`, written by `tools/bot-secrets` (see
+   [Secrets](#secrets)). Without it the pod does not start. To check without showing any value:
+   `kubectl -n dotablaze-tech-prd describe secret blazebot-keys-prd` lists `DISCORD_BOT_TOKEN`, `TWITCH_CLIENT_ID` and
+   `TWITCH_CLIENT_SECRET`.
+3. The bot is in the server, added with the link from `store_bot_secrets.py invite`. Commands register only at startup, so
+   a later invite needs a pod restart.
 
 ## Values
 
 | Value                                    | Meaning                                                                  |
 |------------------------------------------|--------------------------------------------------------------------------|
-| `image.tag`                              | Empty follows `appVersion`, which the apps release pushes to `main`      |
+| `image.tag`                              | Empty follows `appVersion` (non); prd pins `<tag>@sha256:<digest>`       |
 | `envs.MODE`                              | `production`, `non` or `local`                                           |
 | `envs.DEBUG`                             | Debug logging                                                            |
 | `envs.WHITELISTED_GUILDS`                | Quoted CSV of guild IDs, enforced when non-empty, required outside prod  |
@@ -67,9 +93,16 @@ fails. The root README shows the format.
 Remove the app's entry from `argocd/<env>/config.yaml`; Argo CD deletes the app and prunes its resources. The Postgres
 `blazebot` schema and the Vault entry remain.
 
+For prd, remove only the `blazebot-prd` entry from `argocd/prd/config.yaml`, with the line
+`remove prd/blazebot-prd: <reason>` in `argocd/removals.txt`. Leave `values-prd.yaml` in place: later promotions edit that
+file, so reverting the pull request that added it would conflict. Wait for the sync, then delete the hand-written Secret: `kubectl -n dotablaze-tech-prd delete secret blazebot-keys-prd`. The slash commands stay listed in
+the server, unanswered, until the bot is removed from it. To go back to an older image instead, run
+`gh workflow run promote-prd.yml -f app=blazebot -f tag=<tag>@sha256:<digest>`.
+
 ## Render locally
 
 ```bash
 helm lint charts/blazebot
 helm template blazebot charts/blazebot -f charts/blazebot/values.yaml -f charts/blazebot/values-non.yaml
+helm template blazebot charts/blazebot -f charts/blazebot/values.yaml -f charts/blazebot/values-prd.yaml
 ```

@@ -1,5 +1,5 @@
 image:
-  tag: "1.0.16@sha256:23b679062ef446a32f4c01d91a0072672ac658fd2b9cbdfe008ccf06d0621fc5"
+  tag: "1.0.17@sha256:be4f9a286f0c82d51e41293b7440f00d7d1811bd930fae634dbf1ee5fb4a6649"
 
 ingress:
   hosts:

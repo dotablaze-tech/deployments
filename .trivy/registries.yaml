@@ -1,0 +1,5 @@
+# The trusted-registry check compares the part before the first "/" of an image
+# name. Docker Hub images have no host there, so that part is the organisation.
+ksv0125:
+  trusted_registries:
+    - dotablaze

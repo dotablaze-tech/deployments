@@ -1,0 +1,4 @@
+# Read automatically from the directory the security scan runs in.
+rego:
+  data:
+    - .trivy

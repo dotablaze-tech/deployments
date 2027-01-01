@@ -5,3 +5,6 @@ out
 gen
 
 /reports
+
+# Python bytecode
+__pycache__/

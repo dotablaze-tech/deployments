@@ -67,6 +67,55 @@ apps:
 3. Add an entry to each relevant `argocd/<env>/config.yaml`
 4. Open a PR to `main`; Argo CD syncs after it merges
 
+## Removing, Renaming or Moving an App
+
+Argo CD deletes an application and its workloads when its entry leaves
+`argocd/<env>/config.yaml`, so CI (`validate-config`) fails unless the same
+change adds a line to `argocd/removals.txt`:
+
+```
+remove <env>/<name>: <reason>   # entry removed or renamed, or the whole file deleted
+move <env>/<name>: <reason>     # namespace or chartPath changed, or a values file is no longer read
+```
+
+`<env>/<name>` is the config folder and the entry's `name`, e.g.
+`prd/meowbot-prd`. Moving an app to another environment removes it from the
+first one, so it needs a `remove` line.
+
+A values file is no longer read when it leaves `valueFiles`, or when a
+reordering lets a later file switch off what an earlier one switched on. Adding
+a file, renaming one without editing it, and dropping a `values.yaml` listed
+first (Helm reads it anyway) need no line. Editing the contents of a listed file
+is not checked.
+
+Only lines the change adds count, so keep the old ones; rewording one adds
+nothing. Config files live only at `argocd/<env>/config.yaml`: Argo CD's `*`
+also matches `/`, so CI rejects a deeper one.
+
+Reverting a declared move, or an app's addition, is a removal of its own and
+needs a new line, so an urgent rollback must include it. Reverting a declared
+removal only puts the app back and needs none. `git revert` also takes out the
+line the original change added; putting back that same text alone is not a new
+line. For
+a move of `prd/meowbot-prd` out of `dotablaze-tech-prd`:
+
+```sh
+git revert --no-commit <commit>
+git checkout HEAD -- argocd/removals.txt   # keep the old line
+echo 'move prd/meowbot-prd: roll back the namespace change' >> argocd/removals.txt
+git commit
+```
+
+The check compares a pull request with the base branch it had when the run
+started. A stacked pull request retargeted to `main` without a push keeps its
+old green result, so push to it, or close and reopen it. Re-running the job is
+not enough: a re-run tests the same commit against the same base.
+
+If `main` holds a file that cannot be read, add `repair <path>: <reason>` with
+the fix. It is then compared with its last readable version. `apps` must stay a list:
+retiring every app of an environment means `apps: []` plus one line per app, or
+deleting the file plus the same lines.
+
 ## Adding a New Environment
 
 1. Create `argocd/<env>/config.yaml` with the app definitions

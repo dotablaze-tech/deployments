@@ -61,6 +61,9 @@ old pod stops before the new one starts. A rollout therefore leaves the bot offl
 
 ## Rollback
 
+Removing an app entry needs a new line with the reason in `argocd/removals.txt`, in the same change. Without it, CI
+fails. The root README shows the format.
+
 Remove the app's entry from `argocd/<env>/config.yaml`; Argo CD deletes the app and prunes its resources. The Postgres
 `blazebot` schema and the Vault entry remain.
 

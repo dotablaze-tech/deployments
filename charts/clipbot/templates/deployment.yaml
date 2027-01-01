@@ -22,8 +22,9 @@ spec:
       annotations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      # Selector labels only: a version label here restarts pods on every release.
       labels:
-        {{- include "clipbot.labels" . | nindent 8 }}
+        {{- include "clipbot.selectorLabels" . | nindent 8 }}
         {{- with .Values.podLabels }}
         {{- toYaml . | nindent 8 }}
         {{- end }}

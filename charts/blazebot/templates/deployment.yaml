@@ -26,8 +26,9 @@ spec:
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
+      # Selector labels only: a version label here restarts pods on every release.
       labels:
-        {{- include "blazebot.labels" . | nindent 8 }}
+        {{- include "blazebot.selectorLabels" . | nindent 8 }}
         {{- with .Values.podLabels }}
         {{- toYaml . | nindent 8 }}
         {{- end }}

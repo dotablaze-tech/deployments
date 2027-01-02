@@ -1,6 +1,6 @@
 image:
   # Always <tag>@sha256:<index digest>, never a bare tag.
-  tag: "0.8.1@sha256:6d8664b62fb33c3babe7f6831ac699d11fcbc6093f936d883d2c4226c6d627f8"
+  tag: "0.9.1@sha256:d4a1799d087bf5cb51ee3079d4ef4e76c80ae881383a835cf3d69105a89ebf84"
 
 externalSecrets:
   - refreshInterval: 1m

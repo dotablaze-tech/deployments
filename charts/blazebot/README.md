@@ -25,10 +25,13 @@ Nothing deploys this chart yet. To deploy non, add a `blazebot-non` entry to `ar
 proposes no chart, meowbot included. Changes to `values-prd.yaml` and `argocd/prd/` need the code owner's review.
 
 prd runs as its own Discord application with its own token, limited to Dotablaze's Blazes by `WHITELISTED_GUILDS`.
-`guilds` starts empty, so every feature is off: the bot posts nothing, changes no roles, counts no XP and caches no
-messages. It does register `/ping`, `/rank`, `/leaderboard` and `/levels`; the last three answer that levels are not
-enabled. Each cutover phase adds its section in its own pull request once the channels and roles exist, the audit log
-first.
+On now: the go-live post for dotablaze in the livestreams channel, and the Live role for any member while they stream.
+Everything else is off: no logs, no XP, no welcome. `/ping`, `/rank`, `/leaderboard` and `/levels` are registered; the last
+three answer that levels are not enabled. Each cutover phase adds its section in its own pull request once the channels
+and roles exist.
+
+The go-live ping needs Mention @everyone, @here, and All Roles for the bot in that channel, because the ping role is not
+mentionable; without it the post appears but notifies nobody.
 
 It shares the `dotablazetech_prd` database with meowbot and creates its own `blazebot` schema there on first start.
 

@@ -16,9 +16,19 @@ envs:
   # Production would otherwise act in any server that adds the bot.
   WHITELISTED_GUILDS: "713609851506262143"
 
-# Dotablaze's Blazes. Every feature starts off; each cutover phase adds its
-# section in its own pull request once the channels and roles exist.
-guilds: {}
+# Dotablaze's Blazes. Each cutover phase adds its section in its own pull
+# request once the channels and roles exist.
+guilds:
+  "713609851506262143":
+    # Streamcord's Twitch post and Live role must be off, or both bots act.
+    twitch:
+      subscriptions:
+        - login: dotablaze
+          channel_id: "725154932897874001" # livestreams
+          ping_role_id: "1115851415215161394" # Livestream
+          style: full
+    live:
+      role_id: "1330316033353060412" # Live
 
 envSecrets:
   - secretKey: DATABASE_USER
